@@ -198,7 +198,7 @@ func TestDatagramSizeLimitWithMTUDiscovery(t *testing.T) {
 		require.NoError(t, ctx.Err())
 	}
 
-	err = clientConn.SendDatagram(bytes.Repeat([]byte("x"), 2000))
+	err = clientConn.SendDatagram(bytes.Repeat([]byte("x"), protocol.MaxPacketBufferSize+548))
 	var sizeErr *quic.DatagramTooLargeError
 	require.ErrorAs(t, err, &sizeErr)
 	maxPayloadSize := sizeErr.MaxDatagramPayloadSize

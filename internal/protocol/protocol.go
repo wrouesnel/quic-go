@@ -104,14 +104,17 @@ const InvalidByteCount ByteCount = -1
 // A StatelessResetToken is a stateless reset token.
 type StatelessResetToken [16]byte
 
-// MaxPacketBufferSize maximum packet size of any QUIC packet, based on
-// ethernet's max size, minus the IP and UDP headers. IPv6 has a 40 byte header,
-// UDP adds an additional 8 bytes.  This is a total overhead of 48 bytes.
-// Ethernet's max packet size is 1500 bytes,  1500 - 48 = 1452.
-const MaxPacketBufferSize = 1452
+// MaxPacketBufferSize maximum packet size of any QUIC packet: a 9001 byte
+// jumbo frame, as on an AWS VPC, minus the IPv6 and UDP headers, 48 bytes.
+// It bounds what Path MTU Discovery probes up to, and what is advertised as
+// the max_udp_payload_size: packets stay at the initial packet size without
+// MTU discovery, and on a path that doesn't carry jumbo frames the probes,
+// sent with DF set, are lost and discovery settles at the path's MTU.
+const MaxPacketBufferSize = 8952
 
-// MaxLargePacketBufferSize is used when using GSO
-const MaxLargePacketBufferSize = 20 * 1024
+// MaxLargePacketBufferSize is used when using GSO: seven jumbo packets, within
+// the kernel's 64 KiB limit on a GSO send.
+const MaxLargePacketBufferSize = 63 * 1024
 
 // MinInitialPacketSize is the minimum size an Initial packet is required to have.
 const MinInitialPacketSize = 1200

@@ -758,7 +758,7 @@ func Test0RTTRejectedOnConnectionWindowDecrease(t *testing.T) {
 		str, err := conn.OpenStream()
 		require.NoError(t, err)
 		str.SetWriteDeadline(time.Now().Add(time.Second))
-		n, err := str.Write(make([]byte, 2000))
+		n, err := str.Write(make([]byte, protocol.MaxPacketBufferSize+548))
 		require.ErrorIs(t, err, os.ErrDeadlineExceeded)
 		require.Equal(t, newConnFlowControlWindow, n)
 
