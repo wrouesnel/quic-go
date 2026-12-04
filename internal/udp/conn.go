@@ -165,3 +165,17 @@ func (c *basicConn) Capabilities() Capabilities { return Capabilities{DF: c.supp
 
 // only print warnings about the UDP receive buffer size once
 var setBufferWarningOnce sync.Once
+
+// dontFragmentConn is a Conn whose packets are sent with the DF bit set by
+// whatever it writes them to, as a socket opened with it set, though quic-go
+// could not set it itself.
+type dontFragmentConn struct{ Conn }
+
+func (c dontFragmentConn) Capabilities() Capabilities {
+	caps := c.Conn.Capabilities()
+	caps.DF = true
+	return caps
+}
+
+// WithDontFragment returns c, reporting the DF bit as set, so DPLPMTUD runs.
+func WithDontFragment(c Conn) Conn { return dontFragmentConn{c} }

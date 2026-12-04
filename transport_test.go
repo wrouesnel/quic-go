@@ -822,3 +822,16 @@ func TestTransportMaxUDPPayloadSize(t *testing.T) {
 		require.NoError(t, tr.Close())
 	}
 }
+
+// TestTransportConnSetsDontFragment checks a Transport over a PacketConn quic-go can't set the DF bit
+// on runs Path MTU Discovery only when told the Conn sets it itself.
+func TestTransportConnSetsDontFragment(t *testing.T) {
+	// A PacketConn hiding the UDPConn's SyscallConn, as one relaying packets does.
+	type relayingConn struct{ net.PacketConn }
+	for _, setsDF := range []bool{false, true} {
+		tr := &Transport{Conn: relayingConn{newUDPConnLocalhost(t)}, ConnSetsDontFragment: setsDF}
+		require.NoError(t, tr.init(true))
+		require.Equal(t, setsDF, tr.conn.Capabilities().DF)
+		require.NoError(t, tr.Close())
+	}
+}

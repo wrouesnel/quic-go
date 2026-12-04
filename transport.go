@@ -125,6 +125,13 @@ type Transport struct {
 	// If unset, 1452 bytes are used. Smaller values are raised to 1452, values above 65507 are lowered to 65507.
 	MaxUDPPayloadSize uint16
 
+	// ConnSetsDontFragment says that the packets written to Conn are sent with the Don't Fragment (DF)
+	// bit set, though Conn is not a socket quic-go can set it on itself, as when Conn relays packets
+	// through a socket opened with it set. Path MTU Discovery, which relies on the DF bit, then runs
+	// as it does on a *net.UDPConn. If the DF bit is not in fact set, oversized probe packets may be
+	// fragmented rather than lost, and Path MTU Discovery would grow packets past the path's MTU.
+	ConnSetsDontFragment bool
+
 	// VerifySourceAddress decides if a connection attempt originating from unvalidated source
 	// addresses first needs to go through source address validation using QUIC's Retry mechanism,
 	// as described in RFC 9000 section 8.1.2.
@@ -408,6 +415,9 @@ func (t *Transport) init(allowZeroLengthConnIDs bool) error {
 		if err != nil {
 			t.initErr = err
 			return
+		}
+		if t.ConnSetsDontFragment {
+			conn = udp.WithDontFragment(conn)
 		}
 
 		t.logger = utils.DefaultLogger // TODO: make this configurable
