@@ -1,3 +1,5 @@
+**This is a fork of [quic-go](https://github.com/quic-go/quic-go) that maintains support for jumbo frames: `Transport.MaxUDPPayloadSize` allows packets larger than 1452 bytes, with Path MTU Discovery finding the largest size the path supports. The `main` branch is upstream's `master` with this support merged in. Upstream declined the change ([quic-go/quic-go#6389](https://github.com/quic-go/quic-go/pull/6389)).**
+
 <div align="center" style="margin-bottom: 15px;">
   <img src="./assets/quic-go-logo.png" width="700" height="auto">
 </div>
